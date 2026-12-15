@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar — Lost and Found Kampus</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span class="brand-text">Lost and Found Kampus</span>
+      </a>
+      <div>
+        <h2>Gabung Komunitas Kampus 🎓</h2>
+        <p>Buat akun untuk mulai melaporkan barang hilang atau menemukan dan membantu sesama mahasiswa.</p>
+        <ul>
+          <li><span class="ck">✓</span> Gratis untuk seluruh warga kampus</li>
+          <li><span class="ck">✓</span> Laporkan barang dalam hitungan menit</li>
+          <li><span class="ck">✓</span> Pantau aktivitas Anda di dashboard</li>
+        </ul>
+      </div>
+      <p style="font-size:.8rem;color:rgba(255,255,255,.6);">© 2026 Lost and Found Kampus</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <h1>Buat Akun Baru</h1>
+        <p class="sub">Lengkapi data berikut untuk mendaftar.</p>
+
+        <div id="formError" class="field-error" style="display:block;background:var(--danger-soft);color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:14px;"></div>
+
+        <form id="regForm" novalidate>
+          <div class="field" id="fName">
+            <label>Nama Lengkap</label>
+            <input class="input" id="name" placeholder="Nama lengkap Anda" autocomplete="name">
+            <div class="field-error">Nama minimal 3 karakter.</div>
+          </div>
+          <div class="field" id="fEmail">
+            <label>Email Kampus</label>
+            <input class="input" type="email" id="email" placeholder="nama@kampus.ac.id" autocomplete="email">
+            <div class="field-error">Email tidak valid atau sudah terdaftar.</div>
+          </div>
+          <div class="field" id="fFaculty">
+            <label>Fakultas</label>
+            <input class="input" id="faculty" placeholder="Contoh: Fakultas Teknik">
+            <div class="field-error">Fakultas wajib diisi.</div>
+          </div>
+          <div class="field" id="fPhone">
+            <label>No. Telepon</label>
+            <input class="input" id="phone" placeholder="08xxxxxxxxxx" autocomplete="tel">
+            <div class="field-error">Nomor telepon tidak valid.</div>
+          </div>
+          <div class="field" id="fPass">
+            <label>Password</label>
+            <input class="input" type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password">
+            <div class="field-error">Password minimal 6 karakter.</div>
+          </div>
+          <div class="field" id="fConfirm">
+            <label>Konfirmasi Password</label>
+            <input class="input" type="password" id="confirm" placeholder="Ulangi password" autocomplete="new-password">
+            <div class="field-error">Konfirmasi password tidak cocok.</div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="regBtn">Daftar Sekarang</button>
+        </form>
+
+        <div class="demo-creds" style="font-style:italic;">* Autentikasi berbasis localStorage untuk demonstrasi, bukan aman untuk produksi.</div>
+        <p class="auth-foot">Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('formError').style.display = 'none';
+    Storage.seed();
+    const form = document.getElementById('regForm');
+    const fields = ['fName','fEmail','fFaculty','fPhone','fPass','fConfirm'];
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      fields.forEach(id => document.getElementById(id).classList.remove('error'));
+      document.getElementById('formError').style.display = 'none';
+      const data = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        faculty: document.getElementById('faculty').value,
+        phone: document.getElementById('phone').value,
+        password: document.getElementById('password').value,
+        confirm: document.getElementById('confirm').value
+      };
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true; btn.textContent = 'Memproses...';
+      setTimeout(() => {
+        const res = Auth.register(data);
+        btn.disabled = false; btn.textContent = 'Daftar Sekarang';
+        if (!res.ok) {
+          const map = { name:'fName', email:'fEmail', faculty:'fFaculty', phone:'fPhone', password:'fPass', confirm:'fConfirm' };
+          Object.keys(res.errors).forEach(k => { if (map[k]) document.getElementById(map[k]).classList.add('error'); });
+          return;
+        }
+        Toast.show('Pendaftaran berhasil! Selamat datang, ' + res.user.name.split(' ')[0] + '.', 'success');
+        setTimeout(() => location.href = 'index.html#/dashboard', 800);
+      }, 500);
+    });
+  </script>
+</body>
+</html>

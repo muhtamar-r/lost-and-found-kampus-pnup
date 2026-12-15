@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — Lost and Found Kampus</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span class="brand-text">Lost and Found Kampus</span>
+      </a>
+      <div>
+        <h2>Selamat Datang Kembali 👋</h2>
+        <p>Masuk untuk mengelola laporan barang hilang dan ditemukan Anda di lingkungan kampus.</p>
+        <ul>
+          <li><span class="ck">✓</span> Lacak status laporan Anda</li>
+          <li><span class="ck">✓</span> Hubungi penemu barang dengan aman</li>
+          <li><span class="ck">✓</span> Kelola dan edit laporan Anda</li>
+        </ul>
+      </div>
+      <p style="font-size:.8rem;color:rgba(255,255,255,.6);">© 2026 Lost and Found Kampus</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <a href="index.html" class="brand mb-16" style="display:none;" id="mLogo">
+          <img src="assets/logo.png" alt="Logo" style="height:42px;" onerror="this.style.display='none'">
+        </a>
+        <h1>Masuk ke Akun</h1>
+        <p class="sub">Gunakan email dan password Anda untuk masuk.</p>
+
+        <div id="formError" class="field-error" style="display:block;background:var(--danger-soft);color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:14px;"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field" id="fEmail">
+            <label>Email</label>
+            <input class="input" type="email" id="email" placeholder="nama@kampus.ac.id" autocomplete="email">
+            <div class="field-error">Format email tidak valid.</div>
+          </div>
+          <div class="field" id="fPass">
+            <label>Password</label>
+            <input class="input" type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+            <div class="field-error">Password wajib diisi.</div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Masuk</button>
+        </form>
+
+        <div class="demo-creds">
+          <strong>Akun Demo:</strong><br>
+          👨‍🎓 Mahasiswa: <b>budi@kampus.ac.id</b> / <b>mahasiswa123</b><br>
+          🔑 Admin: <b>admin@kampus.ac.id</b> / <b>admin123</b>
+          <div style="margin-top:6px;font-style:italic;">* Autentikasi berbasis localStorage untuk demonstrasi, bukan aman untuk produksi.</div>
+        </div>
+
+        <p class="auth-foot">Belum punya akun? <a href="register.html">Daftar sekarang</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/items.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('formError').style.display = 'none';
+    const params = new URLSearchParams(location.search);
+    const next = params.get('next');
+    Storage.seed();
+
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('fEmail').classList.remove('error');
+      document.getElementById('fPass').classList.remove('error');
+      document.getElementById('formError').style.display = 'none';
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.textContent = 'Memproses...';
+      setTimeout(() => {
+        const res = Auth.login(email, pass);
+        btn.disabled = false; btn.textContent = 'Masuk';
+        if (!res.ok) {
+          if (res.errors.form) {
+            const fe = document.getElementById('formError');
+            fe.textContent = res.errors.form; fe.style.display = 'block';
+          }
+          if (res.errors.email) document.getElementById('fEmail').classList.add('error');
+          if (res.errors.password) document.getElementById('fPass').classList.add('error');
+          return;
+        }
+        Toast.show('Selamat datang, ' + res.user.name.split(' ')[0] + '!', 'success');
+        setTimeout(() => {
+          if (next && next.startsWith('admin')) location.href = 'admin.html';
+          else if (res.user.role === 'admin') location.href = 'admin.html';
+          else location.href = next ? decodeURIComponent(next) : 'index.html#/dashboard';
+        }, 600);
+      }, 500);
+    });
+  </script>
+</body>
+</html>
