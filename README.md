@@ -181,4 +181,4 @@ Proyek ini siap deploy tanpa perubahan kode ke Vercel, Netlify, dan GitHub Pages
 ---
 
 ## 📄 Lisensi
-Dibuat untuk tujuan demonstrasi proyek kampus.
+Dibuat untuk tujuan demonstrasi proyek kampus. Project ini menggunakan MIT License.
